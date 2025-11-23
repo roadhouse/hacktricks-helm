@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hacktricks
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hacktricks
+  template:
+    metadata:
+      labels:
+        app: hacktricks
+    spec:
+      containers:
+        - name: hacktricks
+          image: ghcr.io/hacktricks-wiki/hacktricks-cloud/translator-image:latest
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -ex
+              git clone https://github.com/HackTricks-wiki/hacktricks.git /app
+              cd /app
+              git checkout master
+              MDBOOK_PREPROCESSOR__HACKTRICKS__ENV=dev mdbook serve --hostname 0.0.0.0 --port 3000
+          ports:
+            - containerPort: 3000
